@@ -68,11 +68,14 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const body = await req.json();
+    if (!body.slug && body.title) {
+      body.slug = body.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') + '-' + Date.now();
+    }
     const product = await Product.create(body);
 
     return NextResponse.json({ success: true, data: product }, { status: 201 });
   } catch (err) {
     console.error('[POST /api/products]', err);
-    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' }, { status: 500 });
   }
 }

@@ -16,6 +16,7 @@ import {
   Bell,
   Tag,
   Store,
+  Layers,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const NAV_SECTIONS = [
     label: "Catalog",
     items: [
       { name: "Products", href: "/admin/products", icon: Package, badge: "18" },
+      { name: "Inventory", href: "/admin/inventory", icon: Layers, badge: "3" },
       { name: "Collections", href: "/admin/collections", icon: Tag, badge: null },
     ],
   },

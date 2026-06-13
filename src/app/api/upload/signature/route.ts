@@ -11,13 +11,16 @@ export async function POST(req: NextRequest) {
     }
 
     const { folder = 'libaas/products' } = await req.json();
-    // Use crypto.randomUUID() — no extra package needed
-    const publicId = `${folder}/${crypto.randomUUID()}`;
-    const sig = generateSignature(publicId, folder);
 
-    return NextResponse.json({ success: true, data: { ...sig, publicId } });
+    if (!process.env.CLOUDINARY_API_SECRET || !process.env.CLOUDINARY_API_KEY) {
+      throw new Error('Cloudinary API credentials are missing from the server environment. Please restart your Next.js dev server.');
+    }
+
+    const sig = generateSignature(folder);
+
+    return NextResponse.json({ success: true, data: sig });
   } catch (err) {
     console.error('[POST /api/upload/signature]', err);
-    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: err instanceof Error ? err.message : 'Unknown error' }, { status: 500 });
   }
 }

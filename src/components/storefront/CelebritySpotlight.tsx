@@ -1,202 +1,162 @@
 'use client';
 
 import Link from 'next/link';
-import { Star, ShoppingBag, ChevronRight } from 'lucide-react';
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-const PRIMARY_CELEBRITY = {
-  name: 'Shraddha Kapoor',
-  tagline: 'Spotted in Libaas',
-  product: {
-    title: 'Mul Cotton Chikankari Kurti',
-    price: '₹3,200 INR',
-    fabric: 'Mul Cotton',
+const CELEBRITIES = [
+  {
+    name: 'Shraddha Kapoor',
+    product: 'Mul Cotton Chikankari Kurti',
+    price: '₹3,200',
     href: '/shop',
     image: 'https://images.unsplash.com/photo-1583391733981-8498408ee4b6?auto=format&fit=crop&w=800&q=80',
+    span: 'large',
   },
-  image: '/shraddha-kapoor.png',
-};
-
-const SECONDARY_CELEBRITIES = [
   {
     name: 'Taapsee Pannu',
-    action: 'purchased from our store',
-    image: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=400&q=80',
+    product: 'Chanderi Hand-Embroidered Suit',
+    price: '₹4,500',
     href: '/shop',
+    image: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80',
+    span: 'small',
+  },
+  {
+    name: 'Kriti Sanon',
+    product: 'Organza Pastel Saree',
+    price: '₹6,800',
+    href: '/shop',
+    image: 'https://images.unsplash.com/photo-1605763240000-7e93b172d754?auto=format&fit=crop&w=600&q=80',
+    span: 'small',
   },
 ];
 
-// ─── Component ─────────────────────────────────────────────────────────────────
 export default function CelebritySpotlight() {
   return (
-    <section style={{ backgroundColor: '#FBF7F5', padding: '80px 0' }}>
+    <section style={{ backgroundColor: '#FCE7F3', padding: '100px 48px' }}>
+      <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 48px' }}>
-
-        {/* Trust Bar */}
-        <div
-          style={{
-            background: '#831843',
-            borderRadius: '16px',
-            padding: '14px 32px',
-            marginBottom: '48px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '16px',
-          }}
-        >
-          <Star style={{ width: '14px', height: '14px', fill: 'white', color: 'white', flexShrink: 0 }} />
-          <p style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.28em', fontWeight: '600', color: 'white', margin: 0 }}>
-            As Worn by Bollywood&apos;s Finest · Libaas, Loved by Icons
-          </p>
-          <Star style={{ width: '14px', height: '14px', fill: 'white', color: 'white', flexShrink: 0 }} />
-        </div>
-
-        {/* Section Label */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '28px' }}>
-          <span style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.35em', color: '#831843', fontWeight: '700', whiteSpace: 'nowrap' }}>
-            Celebrity Spotlight
+        {/* Section Header */}
+        <div style={{ textAlign: 'center', marginBottom: '64px' }}>
+          <span style={{
+            display: 'block',
+            fontSize: '10px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.4em',
+            color: '#DB2777',
+            fontWeight: '700',
+            marginBottom: '16px',
+          }}>
+            Spotted In Libaas
           </span>
-          <div style={{ flex: 1, height: '1px', background: 'rgba(131,24,67,0.2)' }} />
+          <h2 style={{
+            fontFamily: 'var(--font-display, Georgia, serif)',
+            fontSize: '3rem',
+            fontWeight: '400',
+            color: '#831843',
+            margin: '0 0 24px 0',
+            lineHeight: '1.2',
+          }}>
+            Celebrity Lookbook
+          </h2>
+          <div style={{ width: '60px', height: '1px', background: 'rgba(219,39,119,0.3)', margin: '0 auto' }} />
         </div>
 
-        {/* Primary Split Card */}
+        {/* Grid Layout */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          borderRadius: '24px',
-          overflow: 'hidden',
-          boxShadow: '0 24px 80px rgba(131,24,67,0.10)',
-          border: '1px solid rgba(131,24,67,0.10)',
-          background: 'white',
+          gridTemplateColumns: '1fr 1fr 1fr',
+          gridTemplateRows: '400px 400px',
+          gap: '16px',
         }}>
-
-          {/* Left: Celebrity Photo */}
-          <div style={{ position: 'relative', height: '580px', overflow: 'hidden', background: '#2b2b2b' }}>
+          {/* Large Feature Card - spans 2 rows on the left */}
+          <div
+            style={{
+              gridColumn: '1 / 3',
+              gridRow: '1 / 3',
+              position: 'relative',
+              overflow: 'hidden',
+              borderRadius: '20px',
+              cursor: 'pointer',
+            }}
+            className="celeb-card"
+          >
             <img
-              src={PRIMARY_CELEBRITY.image}
-              alt={`${PRIMARY_CELEBRITY.name} wearing Libaas`}
-              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', display: 'block' }}
+              src={CELEBRITIES[0].image}
+              alt={`${CELEBRITIES[0].name} wearing Libaas`}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block', transition: 'transform 1s ease' }}
+              onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
+              onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
             />
-            {/* Gradient overlay */}
             <div style={{
               position: 'absolute', inset: 0,
-              background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.05) 50%, transparent 100%)'
+              background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 50%, transparent 100%)',
             }} />
-            {/* Celebrity name */}
-            <div style={{ position: 'absolute', bottom: '32px', left: '32px', color: 'white' }}>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.35em', color: 'rgba(255,255,255,0.65)', marginBottom: '8px', margin: '0 0 8px 0' }}>
-                {PRIMARY_CELEBRITY.tagline}
+            <div style={{ position: 'absolute', bottom: '36px', left: '36px', right: '36px' }}>
+              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.35em', color: 'rgba(255,255,255,0.7)', margin: '0 0 8px 0', fontWeight: '600' }}>
+                {CELEBRITIES[0].name}
               </p>
-              <h3 style={{ fontSize: '28px', fontWeight: '400', lineHeight: '1.2', margin: 0, fontFamily: 'var(--font-display, Georgia, serif)' }}>
-                {PRIMARY_CELEBRITY.name}
+              <h3 style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.8rem', fontWeight: '400', color: 'white', margin: '0 0 20px 0', lineHeight: '1.2' }}>
+                {CELEBRITIES[0].product}
+              </h3>
+              <Link href={CELEBRITIES[0].href} style={{
+                display: 'inline-flex', alignItems: 'center', gap: '8px',
+                padding: '12px 24px', background: 'rgba(255,255,255,0.15)',
+                backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.3)',
+                color: 'white', borderRadius: '99px', fontSize: '11px',
+                textTransform: 'uppercase', letterSpacing: '0.2em', fontWeight: '600',
+                textDecoration: 'none', transition: 'all 0.3s ease',
+              }}>
+                Shop Her Look — {CELEBRITIES[0].price}
+              </Link>
+            </div>
+          </div>
+
+          {/* Small Card 1 */}
+          <div style={{ gridColumn: '3 / 4', gridRow: '1 / 2', position: 'relative', overflow: 'hidden', borderRadius: '20px' }}>
+            <img
+              src={CELEBRITIES[1].image}
+              alt={`${CELEBRITIES[1].name} wearing Libaas`}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block', transition: 'transform 1s ease' }}
+              onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
+              onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
+            />
+            <div style={{
+              position: 'absolute', inset: 0,
+              background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)',
+            }} />
+            <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px' }}>
+              <p style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.3em', color: 'rgba(255,255,255,0.7)', margin: '0 0 6px 0', fontWeight: '600' }}>
+                {CELEBRITIES[1].name}
+              </p>
+              <h3 style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.1rem', fontWeight: '400', color: 'white', margin: '0', lineHeight: '1.3' }}>
+                {CELEBRITIES[1].product}
               </h3>
             </div>
           </div>
 
-          {/* Right: Editorial Panel */}
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '28px', padding: '56px 52px', background: 'white' }}>
-
-            {/* Quote */}
-            <div>
-              <span style={{ fontSize: '64px', color: 'rgba(131,24,67,0.12)', lineHeight: '1', display: 'block', marginBottom: '-12px', fontFamily: 'Georgia, serif' }}>&ldquo;</span>
-              <p style={{ fontSize: '20px', color: 'rgba(0,0,0,0.6)', fontStyle: 'italic', lineHeight: '1.6', margin: 0, fontFamily: 'var(--font-display, Georgia, serif)' }}>
-                Effortlessly graceful — the very soul of Chikankari.
+          {/* Small Card 2 */}
+          <div style={{ gridColumn: '3 / 4', gridRow: '2 / 3', position: 'relative', overflow: 'hidden', borderRadius: '20px' }}>
+            <img
+              src={CELEBRITIES[2].image}
+              alt={`${CELEBRITIES[2].name} wearing Libaas`}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block', transition: 'transform 1s ease' }}
+              onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.05)')}
+              onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
+            />
+            <div style={{
+              position: 'absolute', inset: 0,
+              background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)',
+            }} />
+            <div style={{ position: 'absolute', bottom: '20px', left: '20px', right: '20px' }}>
+              <p style={{ fontSize: '9px', textTransform: 'uppercase', letterSpacing: '0.3em', color: 'rgba(255,255,255,0.7)', margin: '0 0 6px 0', fontWeight: '600' }}>
+                {CELEBRITIES[2].name}
               </p>
-            </div>
-
-            {/* Divider */}
-            <div style={{ width: '40px', height: '2px', background: 'rgba(131,24,67,0.3)', borderRadius: '99px' }} />
-
-            {/* She Wore */}
-            <div>
-              <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.35em', color: '#831843', fontWeight: '700', margin: '0 0 16px 0' }}>
-                She Wore
-              </p>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '20px',
-                padding: '20px', borderRadius: '16px',
-                background: '#FBF7F5', border: '1px solid rgba(131,24,67,0.10)',
-              }}>
-                <div style={{ width: '72px', height: '88px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-                  <img
-                    src={PRIMARY_CELEBRITY.product.image}
-                    alt={PRIMARY_CELEBRITY.product.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 }}>
-                  <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.15em', color: '#999', margin: 0 }}>
-                    {PRIMARY_CELEBRITY.product.fabric}
-                  </p>
-                  <h4 style={{ fontSize: '14px', fontWeight: '500', color: '#1a1a1a', margin: 0, lineHeight: '1.3' }}>
-                    {PRIMARY_CELEBRITY.product.title}
-                  </h4>
-                  <p style={{ fontSize: '14px', fontWeight: '600', color: '#831843', margin: 0 }}>
-                    {PRIMARY_CELEBRITY.product.price}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* CTA Button */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <Link
-                href={PRIMARY_CELEBRITY.product.href}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px',
-                  padding: '16px 32px', background: '#831843', color: 'white',
-                  borderRadius: '99px', fontSize: '12px', textTransform: 'uppercase',
-                  letterSpacing: '0.22em', fontWeight: '600', textDecoration: 'none',
-                  boxShadow: '0 8px 24px rgba(131,24,67,0.25)',
-                  transition: 'all 0.3s ease',
-                }}
-              >
-                <ShoppingBag style={{ width: '16px', height: '16px' }} />
-                Shop Her Look
-                <ChevronRight style={{ width: '16px', height: '16px' }} />
-              </Link>
-              <p style={{ textAlign: 'center', fontSize: '11px', color: 'rgba(0,0,0,0.35)', letterSpacing: '0.08em', margin: 0 }}>
-                Handcrafted · Limited Pieces Available
-              </p>
+              <h3 style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.1rem', fontWeight: '400', color: 'white', margin: '0', lineHeight: '1.3' }}>
+                {CELEBRITIES[2].product}
+              </h3>
             </div>
           </div>
         </div>
 
-        {/* Secondary Celebrity Row */}
-        {SECONDARY_CELEBRITIES.length > 0 && (
-          <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {SECONDARY_CELEBRITIES.map((celeb) => (
-              <Link
-                key={celeb.name}
-                href={celeb.href}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '20px',
-                  padding: '20px 24px', borderRadius: '16px',
-                  background: 'white', border: '1px solid rgba(131,24,67,0.10)',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                  textDecoration: 'none',
-                  transition: 'all 0.3s ease',
-                }}
-              >
-                <div style={{ width: '52px', height: '52px', borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: '2px solid rgba(131,24,67,0.2)', background: '#f3f3f3' }}>
-                  <img src={celeb.image} alt={celeb.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.25em', color: '#831843', fontWeight: '700', margin: '0 0 4px 0' }}>
-                    Also Spotted
-                  </p>
-                  <p style={{ fontSize: '14px', fontWeight: '500', color: '#1a1a1a', margin: 0 }}>
-                    <span style={{ fontWeight: '600' }}>{celeb.name}</span>
-                    <span style={{ color: '#999' }}> {celeb.action}</span>
-                  </p>
-                </div>
-                <ChevronRight style={{ width: '16px', height: '16px', color: 'rgba(0,0,0,0.25)', flexShrink: 0 }} />
-              </Link>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

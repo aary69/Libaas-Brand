@@ -1,5 +1,7 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,42 +14,9 @@ import {
 } from 'recharts';
 import Link from 'next/link';
 import {
-  TrendingUp, Package, ShoppingCart, Users,
-  AlertTriangle, ArrowUpRight, ArrowDownRight, Plus,
-  Eye, MoreHorizontal, Activity,
+  TrendingUp, Package, ShoppingCart, AlertTriangle, ArrowUpRight, 
+  Plus, Eye, Activity, Loader2
 } from 'lucide-react';
-
-const SALES_DATA = [
-  { day: 'May 1',  revenue: 12400, orders: 8 },
-  { day: 'May 5',  revenue: 18900, orders: 14 },
-  { day: 'May 10', revenue: 15600, orders: 11 },
-  { day: 'May 15', revenue: 24100, orders: 19 },
-  { day: 'May 20', revenue: 19800, orders: 16 },
-  { day: 'May 25', revenue: 31200, orders: 24 },
-  { day: 'May 30', revenue: 28500, orders: 21 },
-];
-
-const RECENT_ORDERS = [
-  { id: '#LCC-0042', customer: 'Priya Sharma',  item: 'Ivory Organza Kurta',       amount: 4800,  status: 'Processing', avatar: 'P' },
-  { id: '#LCC-0041', customer: 'Aisha Khan',    item: 'Rose Georgette Anarkali',   amount: 8900,  status: 'Shipped',    avatar: 'A' },
-  { id: '#LCC-0040', customer: 'Meera Patel',   item: 'Champagne Chanderi Set',    amount: 6500,  status: 'Delivered',  avatar: 'M' },
-  { id: '#LCC-0039', customer: 'Nisha Gupta',   item: 'Gold Organza Saree',        amount: 12500, status: 'Pending',   avatar: 'N' },
-  { id: '#LCC-0038', customer: 'Ritu Verma',    item: 'Pearl Mulmul Suit',         amount: 3200,  status: 'Delivered',  avatar: 'R' },
-];
-
-const TOP_PRODUCTS = [
-  { name: 'Gold Organza Saree',        revenue: 37500, units: 3, pct: 88 },
-  { name: 'Rose Georgette Anarkali',   revenue: 26700, units: 3, pct: 73 },
-  { name: 'Ivory Organza Kurta',       revenue: 19200, units: 4, pct: 52 },
-  { name: 'Champagne Chanderi Set',    revenue: 13000, units: 2, pct: 38 },
-];
-
-const KPI_CARDS = [
-  { label: 'Total Revenue',    value: '₹1,31,900', change: '+18.4%',   trend: 'up',   icon: TrendingUp,   color: '#db2777' },
-  { label: 'Total Orders',     value: '42',          change: '+8 today', trend: 'up',   icon: ShoppingCart, color: '#7c3aed' },
-  { label: 'Active Products',  value: '18',          change: '+2 week',  trend: 'up',   icon: Package,      color: '#0891b2' },
-  { label: 'Low Stock Alerts', value: '3',           change: 'Restock',  trend: 'down', icon: AlertTriangle, color: '#ea580c' },
-];
 
 const STATUS_STYLES: Record<string, string> = {
   'Delivered':  'background:#dcfce7;color:#166534;',
@@ -64,8 +33,43 @@ export default function AdminDashboard() {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   });
 
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-dashboard'],
+    queryFn: async () => {
+      const res = await axios.get('/api/admin/dashboard');
+      return res.data.data;
+    }
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-pink-600" />
+      </div>
+    );
+  }
+
+  const { kpis, salesData, recentOrders, topProducts } = data || {
+    kpis: { totalRevenue: 0, totalOrders: 0, activeProducts: 0, lowStockAlerts: 0 },
+    salesData: [],
+    recentOrders: [],
+    topProducts: [],
+  };
+
+  const KPI_CARDS = [
+    { label: 'Total Revenue',    value: `₹${kpis.totalRevenue.toLocaleString('en-IN')}`, icon: TrendingUp,   color: '#db2777' },
+    { label: 'Total Orders',     value: kpis.totalOrders.toString(),                     icon: ShoppingCart, color: '#7c3aed' },
+    { label: 'Active Products',  value: kpis.activeProducts.toString(),                  icon: Package,      color: '#0891b2' },
+    { label: 'Low Stock Alerts', value: kpis.lowStockAlerts.toString(),                  icon: AlertTriangle, color: '#ea580c' },
+  ];
+
+  // For quick stats calculation
+  const bestDay = [...salesData].sort((a, b) => b.revenue - a.revenue)[0];
+  const totalRevenueAllDays = salesData.reduce((sum: number, d: any) => sum + d.revenue, 0);
+  const avgDay = salesData.length > 0 ? (totalRevenueAllDays / salesData.length) : 0;
+
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard space-y-8">
       {/* Page Header */}
       <div className="admin-page-header">
         <div>
@@ -85,48 +89,41 @@ export default function AdminDashboard() {
       {/* KPI Cards */}
       <div className="admin-kpi-grid">
         {KPI_CARDS.map((kpi) => (
-          <div key={kpi.label} className="admin-kpi-card">
-            <div className="admin-kpi-card__header">
-              <div className="admin-kpi-card__label">{kpi.label}</div>
-              <div
-                className="admin-kpi-card__icon"
-                style={{ background: `${kpi.color}18`, color: kpi.color }}
-              >
-                <kpi.icon className="size-4" />
+          <Card key={kpi.label} className="border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-start">
+                <div className="space-y-2">
+                  <div className="text-sm font-medium text-gray-500">{kpi.label}</div>
+                  <div className="text-2xl font-bold text-gray-900">{kpi.value}</div>
+                </div>
+                <div
+                  className="p-3 rounded-xl"
+                  style={{ background: `${kpi.color}18`, color: kpi.color }}
+                >
+                  <kpi.icon className="size-5" />
+                </div>
               </div>
-            </div>
-            <div className="admin-kpi-card__value">{kpi.value}</div>
-            <div className="admin-kpi-card__change">
-              {kpi.trend === 'up' ? (
-                <ArrowUpRight className="size-3.5 text-emerald-500" />
-              ) : (
-                <ArrowDownRight className="size-3.5 text-red-500" />
-              )}
-              <span className={kpi.trend === 'up' ? 'text-emerald-600' : 'text-red-500'}>
-                {kpi.change}
-              </span>
-              <span className="text-gray-400">vs last week</span>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       {/* Charts Row */}
       <div className="admin-charts-row">
         {/* Revenue Chart */}
-        <div className="admin-card admin-card--large">
-          <div className="admin-card__header">
+        <Card className="admin-card--large border-gray-100 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
-              <div className="admin-card__title">Revenue Overview</div>
-              <div className="admin-card__subtitle">May 2026 — daily revenue</div>
+              <CardTitle className="text-lg">Revenue Overview</CardTitle>
+              <div className="text-sm text-gray-500 mt-1">Last 30 Days</div>
             </div>
-            <div className="admin-card__tag">
+            <div className="flex items-center gap-1.5 text-xs font-semibold bg-pink-50 text-pink-600 px-2 py-1 rounded-md">
               <Activity className="size-3" /> Live
             </div>
-          </div>
-          <div className="admin-card__body">
+          </CardHeader>
+          <CardContent>
             <ResponsiveContainer width="100%" height={240}>
-              <AreaChart data={SALES_DATA} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <AreaChart data={salesData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%"  stopColor="#db2777" stopOpacity={0.18} />
@@ -170,20 +167,18 @@ export default function AdminDashboard() {
                 />
               </AreaChart>
             </ResponsiveContainer>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Orders Bar Chart */}
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <div>
-              <div className="admin-card__title">Daily Orders</div>
-              <div className="admin-card__subtitle">Volume trend</div>
-            </div>
-          </div>
-          <div className="admin-card__body">
+        <Card className="border-gray-100 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Daily Orders</CardTitle>
+            <div className="text-sm text-gray-500 mt-1">Volume trend (30 Days)</div>
+          </CardHeader>
+          <CardContent>
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={SALES_DATA} margin={{ top: 8, right: 8, left: -20, bottom: 0 }} barSize={14}>
+              <BarChart data={salesData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }} barSize={10}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
                 <XAxis
                   dataKey="day"
@@ -212,120 +207,151 @@ export default function AdminDashboard() {
                 <Bar dataKey="orders" fill="#7c3aed" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Bottom Row: Orders Table + Top Products */}
       <div className="admin-bottom-row">
-        {/* Recent Orders */}
-        <div className="admin-card admin-card--large">
-          <div className="admin-card__header">
+        {/* Recent Orders using shadcn Table */}
+        <Card className="admin-card--large border-gray-100 shadow-sm overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-gray-100 bg-white">
             <div>
-              <div className="admin-card__title">Recent Orders</div>
-              <div className="admin-card__subtitle">Latest transactions</div>
+              <CardTitle className="text-lg">Recent Orders</CardTitle>
+              <div className="text-sm text-gray-500 mt-1">Latest transactions</div>
             </div>
             <Button asChild variant="ghost" size="sm" className="text-xs text-pink-600 hover:text-pink-700 hover:bg-pink-50">
               <Link href="/admin/orders">View All →</Link>
             </Button>
+          </CardHeader>
+          <div className="p-0">
+            <Table>
+              <TableHeader className="bg-gray-50">
+                <TableRow>
+                  <TableHead className="w-[300px]">Customer</TableHead>
+                  <TableHead>Order Info</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentOrders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-8 text-gray-500">
+                      No recent orders found.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  recentOrders.map((order: any, i: number) => {
+                    const firstItem = order.items?.[0]?.product;
+                    const itemName = firstItem?.title || 'Unknown Item';
+                    const itemCount = order.items?.length || 0;
+                    const customerName = order.user?.name || order.guestEmail || 'Guest User';
+                    const avatarLetter = customerName.charAt(0).toUpperCase();
+
+                    return (
+                      <TableRow key={order._id} className="hover:bg-gray-50/50">
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs"
+                              style={{ background: avatarColors[i % avatarColors.length] }}
+                            >
+                              {avatarLetter}
+                            </div>
+                            <div>
+                              <div className="font-semibold text-gray-900">{customerName}</div>
+                              <div className="text-xs font-mono text-gray-500">#{order._id.substring(order._id.length - 8).toUpperCase()}</div>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm text-gray-700 font-medium">{itemName}</div>
+                          {itemCount > 1 && (
+                            <div className="text-xs text-gray-500">+{itemCount - 1} more items</div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className="inline-flex items-center text-xs px-2 py-1 rounded font-semibold tracking-wide"
+                            style={Object.fromEntries(
+                              (STATUS_STYLES[order.status] || STATUS_STYLES['Pending'])
+                                .split(';').filter(Boolean)
+                                .map(s => s.split(':'))
+                            )}
+                          >
+                            {order.status}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-bold text-gray-900">
+                          ₹{order.totalAmount.toLocaleString('en-IN')}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
           </div>
-          <div className="admin-card__body admin-card__body--flush">
-            <table className="admin-table">
-              <thead>
-                <tr className="admin-table__head-row">
-                  <th className="admin-table__th">Customer</th>
-                  <th className="admin-table__th">Item</th>
-                  <th className="admin-table__th">Status</th>
-                  <th className="admin-table__th admin-table__th--right">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {RECENT_ORDERS.map((order, i) => (
-                  <tr key={order.id} className="admin-table__row">
-                    <td className="admin-table__td">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className="admin-table__avatar"
-                          style={{ background: avatarColors[i % avatarColors.length] }}
-                        >
-                          {order.avatar}
-                        </div>
-                        <div>
-                          <div className="admin-table__customer">{order.customer}</div>
-                          <div className="admin-table__order-id">{order.id}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="admin-table__td admin-table__item">{order.item}</td>
-                    <td className="admin-table__td">
-                      <span
-                        className="admin-table__badge"
-                        style={Object.fromEntries(
-                          STATUS_STYLES[order.status]
-                            .split(';').filter(Boolean)
-                            .map(s => s.split(':'))
-                        )}
-                      >
-                        {order.status}
-                      </span>
-                    </td>
-                    <td className="admin-table__td admin-table__td--right admin-table__amount">
-                      ₹{order.amount.toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </Card>
 
         {/* Top Products */}
-        <div className="admin-card">
-          <div className="admin-card__header">
-            <div>
-              <div className="admin-card__title">Top Products</div>
-              <div className="admin-card__subtitle">By revenue</div>
-            </div>
-          </div>
-          <div className="admin-card__body">
-            <div className="admin-top-products">
-              {TOP_PRODUCTS.map((p, i) => (
-                <div key={p.name} className="admin-top-product">
-                  <div className="admin-top-product__rank">#{i + 1}</div>
-                  <div className="admin-top-product__info">
-                    <div className="admin-top-product__name">{p.name}</div>
-                    <div className="admin-top-product__bar-wrap">
-                      <div
-                        className="admin-top-product__bar"
-                        style={{ width: `${p.pct}%` }}
-                      />
-                    </div>
-                    <div className="admin-top-product__meta">
-                      <span>₹{p.revenue.toLocaleString('en-IN')}</span>
-                      <span>{p.units} sold</span>
+        <Card className="border-gray-100 shadow-sm">
+          <CardHeader className="pb-4 border-b border-gray-100">
+            <CardTitle className="text-lg">Top Products</CardTitle>
+            <div className="text-sm text-gray-500 mt-1">By revenue</div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {topProducts.length === 0 ? (
+              <div className="p-6 text-center text-gray-500 text-sm">
+                No product sales data yet.
+              </div>
+            ) : (
+              <div className="p-6 space-y-6">
+                {topProducts.map((p: any, i: number) => (
+                  <div key={p.id} className="flex items-start gap-4">
+                    <div className="text-sm font-bold text-gray-400 mt-1">#{i + 1}</div>
+                    <div className="flex-1 space-y-1.5">
+                      <div className="text-sm font-semibold text-gray-900">{p.name}</div>
+                      <div className="w-full bg-gray-100 rounded-full h-1.5">
+                        <div
+                          className="bg-pink-600 h-1.5 rounded-full"
+                          style={{ width: `${p.pct}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-between text-xs text-gray-500 font-medium">
+                        <span>₹{p.revenue.toLocaleString('en-IN')}</span>
+                        <span>{p.units} sold</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
             {/* Quick Stats */}
-            <div className="admin-quick-stats">
-              <div className="admin-quick-stat">
-                <div className="admin-quick-stat__value">₹31.2k</div>
-                <div className="admin-quick-stat__label">Best Day</div>
+            <div className="grid grid-cols-3 divide-x divide-gray-100 border-t border-gray-100 bg-gray-50">
+              <div className="p-4 text-center">
+                <div className="text-lg font-bold text-gray-900">
+                  ₹{bestDay?.revenue ? (bestDay.revenue / 1000).toFixed(1) + 'k' : '0'}
+                </div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold mt-1">Best Day</div>
               </div>
-              <div className="admin-quick-stat admin-quick-stat--border">
-                <div className="admin-quick-stat__value">May 25</div>
-                <div className="admin-quick-stat__label">Peak Date</div>
+              <div className="p-4 text-center">
+                <div className="text-sm font-bold text-gray-900 mt-0.5">
+                  {bestDay?.day || 'N/A'}
+                </div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold mt-1.5">Peak Date</div>
               </div>
-              <div className="admin-quick-stat">
-                <div className="admin-quick-stat__value">₹21.5k</div>
-                <div className="admin-quick-stat__label">Avg/Day</div>
+              <div className="p-4 text-center">
+                <div className="text-lg font-bold text-gray-900">
+                  ₹{(avgDay / 1000).toFixed(1)}k
+                </div>
+                <div className="text-xs text-gray-500 uppercase tracking-wider font-semibold mt-1">Avg/Day</div>
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

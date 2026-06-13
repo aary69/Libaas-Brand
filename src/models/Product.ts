@@ -40,11 +40,11 @@ const ProductSchema = new Schema<IProduct>({
   tags:        [{ type: String }],
 }, { timestamps: true });
 
-ProductSchema.pre('save', function (this: any, next: any) {
+ProductSchema.pre('save', function (this: any) {
   if (this.isModified('title')) {
     this.slug = this.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
   }
-  next();
 });
 
-export default mongoose.models.Product || mongoose.model<IProduct>('Product', ProductSchema);
+delete mongoose.models.Product;
+export default mongoose.model<IProduct>('Product', ProductSchema);

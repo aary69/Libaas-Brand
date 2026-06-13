@@ -28,18 +28,16 @@ import {
 
 const NAV_LINKS = [
   { href: '/shop',                    label: 'Shop All' },
-  { href: '/shop?newLaunch=true',     label: 'New Launch' },
+  { href: '/about',                   label: 'About Us' },
+  { href: '#',                        label: 'Loyalty Club' },
 ];
 
-const MATERIALS = [
-  { name: "Chanderi", href: "/shop?fabric=Chanderi" },
-  { name: "Organza", href: "/shop?fabric=Organza" },
-  { name: "Mulmul", href: "/shop?fabric=Mulmul" },
-  { name: "Cotton", href: "/shop?fabric=Cotton" },
-  { name: "Kota", href: "/shop?fabric=Kota" },
-  { name: "Georgette", href: "/shop?fabric=Georgette" },
-  { name: "Viscose Georgette", href: "/shop?fabric=Viscose+Georgette" },
-  { name: "Rayon", href: "/shop?fabric=Rayon" },
+const COLLECTIONS = [
+  { name: "Long Kurti", href: "/shop?category=Long+Kurti" },
+  { name: "Dress Materials", href: "/shop?category=Dress+Materials" },
+  { name: "Dupattas", href: "/shop?category=Dupattas" },
+  { name: "Sarees", href: "/shop?category=Sarees" },
+  { name: "Short Kurtis / Tops", href: "/shop?category=Short+Kurtis" },
 ];
 
 export default function Navbar() {
@@ -96,7 +94,7 @@ export default function Navbar() {
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger className="relative text-[11px] font-medium uppercase tracking-[0.15em] text-foreground/90 hover:text-foreground transition-colors bg-transparent hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent h-auto p-0 group">
-                      MATERIALS
+                      COLLECTIONS
                       {/* Animated Underline for trigger */}
                       <span className="absolute -bottom-1.5 left-0 w-0 h-[1px] bg-foreground transition-all duration-300 group-hover:w-full group-data-[state=open]:w-full" />
                     </NavigationMenuTrigger>
@@ -105,19 +103,19 @@ export default function Navbar() {
                         {/* Left Editorial Panel */}
                         <div className="w-[220px] bg-brand-surface/30 rounded-xl pt-8 pb-8 pr-6 pl-10 flex flex-col justify-end border border-brand-border/30">
                           <span className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-4 font-bold">Explore</span>
-                          <span className="font-display text-3xl leading-[1.1] text-foreground">Premium<br/>Fabrics</span>
+                          <span className="font-display text-3xl leading-[1.1] text-foreground">Our<br/>Collections</span>
                         </div>
                         {/* Right Links Grid */}
                         <ul className="flex-1 grid grid-cols-2 gap-x-8 gap-y-5 py-6 px-4">
-                          {MATERIALS.map((mat) => (
-                            <li key={mat.href}>
+                          {COLLECTIONS.map((col) => (
+                            <li key={col.href}>
                               <NavigationMenuLink asChild>
                                 <Link
-                                  href={mat.href}
+                                  href={col.href}
                                   className="group flex items-center py-1 text-[13.5px] font-medium text-foreground/75 hover:text-foreground transition-all duration-300"
                                 >
                                   <span className="relative inline-block">
-                                    {mat.name}
+                                    {col.name}
                                     <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-brand-primary transition-all duration-300 group-hover:w-full" />
                                   </span>
                                 </Link>
@@ -209,19 +207,19 @@ export default function Navbar() {
               ))}
 
               <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="materials" className="border-none">
+                <AccordionItem value="collections" className="border-none">
                   <AccordionTrigger className="py-2.5 text-sm uppercase tracking-widest text-foreground hover:text-muted-foreground transition-colors hover:no-underline font-normal">
-                    MATERIALS
+                    COLLECTIONS
                   </AccordionTrigger>
                   <AccordionContent className="pb-2 flex flex-col gap-3 pl-4 border-l border-brand-border/40 ml-2 mt-1">
-                    {MATERIALS.map((mat) => (
+                    {COLLECTIONS.map((col) => (
                       <Link
-                        key={mat.href}
-                        href={mat.href}
+                        key={col.href}
+                        href={col.href}
                         onClick={() => setMenuOpen(false)}
                         className="text-[13px] tracking-wide text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        {mat.name}
+                        {col.name}
                       </Link>
                     ))}
                   </AccordionContent>

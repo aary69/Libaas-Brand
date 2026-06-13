@@ -3,24 +3,24 @@ import { dbConnect } from '@/lib/dbConnect';
 import Product from '@/models/Product';
 import { verifyToken } from '@/lib/jwt';
 
-// GET /api/products/[id]
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {
+    const params = await props.params;
     await dbConnect();
-    const { id } = await params;
-    const product = await Product.findOne({ _id: id, isDeleted: false }).lean();
+    const product = await Product.findById(params.id).lean();
+    
     if (!product) {
       return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
     }
+
     return NextResponse.json({ success: true, data: product });
   } catch (err) {
-    console.error('[GET /api/products/[id]]', err);
+    console.error(`[GET /api/products/${props.params}]`, err);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
-// PUT /api/products/[id] — admin only
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {
     const token = req.cookies.get('token')?.value;
     const payload = token ? await verifyToken(token) : null;
@@ -28,22 +28,25 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
+    const params = await props.params;
     await dbConnect();
-    const { id } = await params;
     const body = await req.json();
-    const product = await Product.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+    
+    // In Mongoose, findByIdAndUpdate with { new: true } returns the updated document.
+    const product = await Product.findByIdAndUpdate(params.id, body, { new: true, runValidators: true });
+
     if (!product) {
       return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
     }
+
     return NextResponse.json({ success: true, data: product });
   } catch (err) {
-    console.error('[PUT /api/products/[id]]', err);
+    console.error(`[PATCH /api/products/${props.params}]`, err);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
-// DELETE /api/products/[id] — soft delete, admin only
-export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {
     const token = req.cookies.get('token')?.value;
     const payload = token ? await verifyToken(token) : null;
@@ -51,12 +54,19 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }
 
+    const params = await props.params;
     await dbConnect();
-    const { id } = await params;
-    await Product.findByIdAndUpdate(id, { isDeleted: true });
-    return NextResponse.json({ success: true, message: 'Product deleted' });
+    
+    // Soft delete
+    const product = await Product.findByIdAndUpdate(params.id, { isDeleted: true }, { new: true });
+
+    if (!product) {
+      return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, data: product });
   } catch (err) {
-    console.error('[DELETE /api/products/[id]]', err);
+    console.error(`[DELETE /api/products/${props.params}]`, err);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

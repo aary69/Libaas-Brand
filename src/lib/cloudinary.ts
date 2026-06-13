@@ -6,14 +6,13 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export function generateSignature(publicId: string, folder: string) {
+export function generateSignature(folder: string) {
   const timestamp = Math.round(new Date().getTime() / 1000);
   const apiSecret = process.env.CLOUDINARY_API_SECRET || '';
 
   const paramsToSign = {
     timestamp,
     folder,
-    public_id: publicId,
   };
 
   const signature = cloudinary.utils.api_sign_request(paramsToSign, apiSecret);

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import HeroSection from '@/components/storefront/HeroSection';
 import CelebritySpotlight from '@/components/storefront/CelebritySpotlight';
-import NewLaunchSection from '@/components/storefront/NewLaunchSection';
+import TestimonialsCarousel from '@/components/storefront/TestimonialsCarousel';
+import ExhibitionGallery from '@/components/storefront/ExhibitionGallery';
 import ProductGrid from '@/components/storefront/ProductGrid';
 import ArtisanStoryBlock from '@/components/shared/ArtisanStoryBlock';
 
@@ -14,9 +15,19 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      {/* 1. Hero Banner: Premium collection launches */}
       <HeroSection />
+
+      {/* 2. Celebrity Panel: High-resolution grid/lookbook */}
       <CelebritySpotlight />
-      <NewLaunchSection />
+
+      {/* 3. Customer Testimonials Panel: Carousel with auto-scroll */}
+      <TestimonialsCarousel />
+
+      {/* 4. Exhibition Gallery: Media grid */}
+      <ExhibitionGallery />
+
+      {/* Existing content placed below the new luxury layout */}
       <section id="catalog" className="section-container">
           <div className="section-header">
               <h2>Curated Masterpieces</h2>
